@@ -1,0 +1,136 @@
+experiment,budget_frac,seed,policy,accuracy,acc_shifted,acc_before_shift,spend_over_budget,violated,escalation_rate,esc_rate_shifted,blocked_by_guard,unspent_frac
+in-distribution,0.1,0,cheap only,0.54175,,,0.3608942308064057,False,0.0,,0.0,0.6391057691935944
+in-distribution,0.1,0,random (paced),0.567,,,0.9927242307433258,False,0.098,,71.0,0.007275769256674131
+in-distribution,0.1,0,fixed threshold (offline),0.59875,,,0.9795330199458444,False,0.1025,,4.0,0.020466980054155603
+in-distribution,0.1,0,paced (frozen scorer),0.59725,,,0.9927394924604083,False,0.10425,,45.0,0.007260507539591696
+in-distribution,0.1,0,"paced + online small, escalated-only",0.5895,,,0.9919865810843845,False,0.091,,61.0,0.008013418915615427
+in-distribution,0.1,0,"paced + online full, escalated-only",0.584,,,0.991961144889249,False,0.085,,70.0,0.008038855110750937
+in-distribution,0.1,0,"paced + online full, audit + IPW",0.585,,,0.990114477122382,False,0.10575,,213.0,0.009885522877618068
+in-distribution,0.1,0,[upper bound] same with human labels,0.588,,,0.9896159276977179,False,0.10375,,210.0,0.010384072302282074
+in-distribution,0.1,0,oracle,0.73525,,,0.9996479630593178,False,0.1935,,,
+in-distribution,0.2,0,cheap only,0.54175,,,0.22017751239077044,False,0.0,,0.0,0.7798224876092296
+in-distribution,0.2,0,random (paced),0.59075,,,0.9956629352722725,False,0.19875,,25.0,0.00433706472772752
+in-distribution,0.2,0,fixed threshold (offline),0.62675,,,0.9939590219077936,False,0.17475,,15.0,0.006040978092206359
+in-distribution,0.2,0,paced (frozen scorer),0.62875,,,0.9937200395233408,False,0.1755,,15.0,0.006279960476659254
+in-distribution,0.2,0,"paced + online small, escalated-only",0.6345,,,0.9937138321886798,False,0.1905,,14.0,0.006286167811320143
+in-distribution,0.2,0,"paced + online full, escalated-only",0.6255,,,0.9937293505253326,False,0.175,,13.0,0.006270649474667369
+in-distribution,0.2,0,"paced + online full, audit + IPW",0.6225,,,0.9956567279376094,False,0.19475,,32.0,0.004343272062390613
+in-distribution,0.2,0,[upper bound] same with human labels,0.62725,,,0.9963922970949532,False,0.21675,,20.0,0.0036077029050467827
+in-distribution,0.2,0,oracle,0.80475,,,0.9987883282741474,False,0.263,,,
+in-distribution,0.3,0,cheap only,0.54175,,,0.15841120314134371,False,0.0,,0.0,0.8415887968586563
+in-distribution,0.3,0,random (paced),0.6195,,,0.996151206751649,False,0.30075,,19.0,0.003848793248350938
+in-distribution,0.3,0,fixed threshold (offline),0.64875,,,0.9610462643884251,False,0.22775,,0.0,0.03895373561157492
+in-distribution,0.3,0,paced (frozen scorer),0.6505,,,0.9961110128096289,False,0.235,,11.0,0.003888987190371075
+in-distribution,0.3,0,"paced + online small, escalated-only",0.6215,,,0.9960752848611637,False,0.17725,,12.0,0.003924715138836284
+in-distribution,0.3,0,"paced + online full, escalated-only",0.61975,,,0.9957403353443087,False,0.173,,13.0,0.004259664655691319
+in-distribution,0.3,0,"paced + online full, audit + IPW",0.63675,,,0.9961020808225113,False,0.239,,19.0,0.0038979191774886662
+in-distribution,0.3,0,[upper bound] same with human labels,0.678,,,0.9962918855487302,False,0.3435,,14.0,0.003708114451269848
+in-distribution,0.3,0,oracle,0.839,,,0.9991992473550372,False,0.29725,,,
+in-distribution,0.1,1,cheap only,0.53325,,,0.3551367897716749,False,0.0,,0.0,0.644863210228325
+in-distribution,0.1,1,random (paced),0.55875,,,0.9918664829460937,False,0.097,,11.0,0.008133517053906353
+in-distribution,0.1,1,fixed threshold (offline),0.5805,,,0.918996919221336,False,0.0885,,0.0,0.08100308077866397
+in-distribution,0.1,1,paced (frozen scorer),0.58425,,,0.9916324108682787,False,0.0975,,26.0,0.008367589131721294
+in-distribution,0.1,1,"paced + online small, escalated-only",0.58675,,,0.9935635055102519,False,0.11575,,15.0,0.0064364944897481
+in-distribution,0.1,1,"paced + online full, escalated-only",0.5835,,,0.9935196169956615,False,0.11225,,15.0,0.006480383004338468
+in-distribution,0.1,1,"paced + online full, audit + IPW",0.57025,,,0.9956701542105852,False,0.0985,,179.0,0.004329845789414731
+in-distribution,0.1,1,[upper bound] same with human labels,0.57,,,0.9915885223536883,False,0.09375,,174.0,0.008411477646311661
+in-distribution,0.1,1,oracle,0.7315,,,0.9987569797367692,False,0.19825,,,
+in-distribution,0.2,1,cheap only,0.53325,,,0.21590657968596544,False,0.0,,0.0,0.7840934203140346
+in-distribution,0.2,1,random (paced),0.58575,,,0.995040674591584,False,0.19475,,11.0,0.004959325408416075
+in-distribution,0.2,1,fixed threshold (offline),0.61325,,,0.9598024262627911,False,0.164,,0.0,0.04019757373720891
+in-distribution,0.2,1,paced (frozen scorer),0.61475,,,0.9971100248636257,False,0.1695,,7.0,0.00288997513637439
+in-distribution,0.2,1,"paced + online small, escalated-only",0.61125,,,0.9954883420573112,False,0.1695,,13.0,0.004511657942688836
+in-distribution,0.2,1,"paced + online full, escalated-only",0.60425,,,0.9974776458288587,False,0.15875,,23.0,0.0025223541711413655
+in-distribution,0.2,1,"paced + online full, audit + IPW",0.639,,,0.9950436392767864,False,0.24475,,18.0,0.004956360723213609
+in-distribution,0.2,1,[upper bound] same with human labels,0.621,,,0.9974124227543829,False,0.198,,41.0,0.002587577245617065
+in-distribution,0.2,1,oracle,0.7985,,,0.9994580555447988,False,0.26525,,,
+in-distribution,0.3,1,cheap only,0.53325,,,0.15510009693684204,False,0.0,,0.0,0.844899903063158
+in-distribution,0.3,1,random (paced),0.61425,,,0.9961011012328473,False,0.2955,,10.0,0.0038988987671526192
+in-distribution,0.3,1,fixed threshold (offline),0.64125,,,0.9873436468544574,False,0.2315,,0.0,0.012656353145542611
+in-distribution,0.3,1,paced (frozen scorer),0.642,,,0.9978304429048451,False,0.23475,,6.0,0.0021695570951548774
+in-distribution,0.3,1,"paced + online small, escalated-only",0.65825,,,0.9968188206213492,False,0.29225,,8.0,0.003181179378650796
+in-distribution,0.3,1,"paced + online full, escalated-only",0.663,,,0.9975429292032201,False,0.30375,,7.0,0.002457070796779956
+in-distribution,0.3,1,"paced + online full, audit + IPW",0.621,,,0.9962480526803453,False,0.23875,,15.0,0.003751947319654626
+in-distribution,0.3,1,[upper bound] same with human labels,0.617,,,0.9970083666913093,False,0.2245,,8.0,0.002991633308690669
+in-distribution,0.3,1,oracle,0.8325,,,0.9976728428017339,False,0.29925,,,
+in-distribution,0.1,2,cheap only,0.53775,,,0.3594048056443534,False,0.0,,0.0,0.6405951943556466
+in-distribution,0.1,2,random (paced),0.56525,,,0.9918821748220943,False,0.0975,,30.0,0.008117825177905713
+in-distribution,0.1,2,fixed threshold (offline),0.5965,,,0.9662414033818588,False,0.10525,,9.0,0.0337585966181412
+in-distribution,0.1,2,paced (frozen scorer),0.59675,,,0.9919372516597912,False,0.10725,,39.0,0.00806274834020886
+in-distribution,0.1,2,"paced + online small, escalated-only",0.58675,,,0.9912462876959658,False,0.114,,32.0,0.008753712304034206
+in-distribution,0.1,2,"paced + online full, escalated-only",0.5875,,,0.9912212527697399,False,0.11375,,28.0,0.008778747230260057
+in-distribution,0.1,2,"paced + online full, audit + IPW",0.57075,,,0.9924780060662629,False,0.079,,243.0,0.007521993933737071
+in-distribution,0.1,2,[upper bound] same with human labels,0.57475,,,0.9923628454056257,False,0.0885,,209.0,0.007637154594374259
+in-distribution,0.1,2,oracle,0.73175,,,0.9998082324651119,False,0.194,,,
+in-distribution,0.2,2,cheap only,0.53775,,,0.2190697661926969,False,0.0,,0.0,0.7809302338073032
+in-distribution,0.2,2,random (paced),0.58925,,,0.9950265713422078,False,0.197,,13.0,0.0049734286577921335
+in-distribution,0.2,2,fixed threshold (offline),0.629,,,0.9953073491014826,False,0.183,,4.0,0.0046926508985173955
+in-distribution,0.2,2,paced (frozen scorer),0.6265,,,0.9945993008389598,False,0.18175,,23.0,0.005400699161040237
+in-distribution,0.2,2,"paced + online small, escalated-only",0.65775,,,0.9961802017009721,False,0.2605,,16.0,0.0038197982990279085
+in-distribution,0.2,2,"paced + online full, escalated-only",0.661,,,0.996283967394618,False,0.27025,,7.0,0.0037160326053820507
+in-distribution,0.2,2,"paced + online full, audit + IPW",0.61125,,,0.9954233225237944,False,0.18925,,14.0,0.004576677476205646
+in-distribution,0.2,2,[upper bound] same with human labels,0.619,,,0.9947122223291045,False,0.1935,,38.0,0.005287777670895502
+in-distribution,0.2,2,oracle,0.8,,,0.9998547280288955,False,0.26225,,,
+in-distribution,0.3,2,cheap only,0.53775,,,0.15755142903586905,False,0.0,,0.0,0.842448570964131
+in-distribution,0.3,2,random (paced),0.61625,,,0.9978272682899855,False,0.299,,10.0,0.0021727317100145808
+in-distribution,0.3,2,fixed threshold (offline),0.646,,,0.9955138434770162,False,0.24075,,88.0,0.004486156522983792
+in-distribution,0.3,2,paced (frozen scorer),0.65,,,0.9960998818309632,False,0.24625,,15.0,0.00390011816903677
+in-distribution,0.3,2,"paced + online small, escalated-only",0.69225,,,0.9960911022301542,False,0.4045,,17.0,0.00390889776984584
+in-distribution,0.3,2,"paced + online full, escalated-only",0.69575,,,0.9961218308329846,False,0.421,,15.0,0.0038781691670154604
+in-distribution,0.3,2,"paced + online full, audit + IPW",0.655,,,0.9960998818309637,False,0.288,,17.0,0.00390011816903638
+in-distribution,0.3,2,[upper bound] same with human labels,0.631,,,0.9966310476798624,False,0.2265,,16.0,0.0033689523201375637
+in-distribution,0.3,2,oracle,0.8345,,,0.9985032975522163,False,0.29675,,,
+in-distribution,0.1,3,cheap only,0.54125,,,0.35879542316142,False,0.0,,0.0,0.64120457683858
+in-distribution,0.1,3,random (paced),0.56075,,,0.9943919288079568,False,0.09975,,55.0,0.005608071192043196
+in-distribution,0.1,3,fixed threshold (offline),0.59325,,,0.9735586416253726,False,0.0985,,51.0,0.026441358374627338
+in-distribution,0.1,3,paced (frozen scorer),0.594,,,0.9953233348323112,False,0.1005,,45.0,0.004676665167688827
+in-distribution,0.1,3,"paced + online small, escalated-only",0.57,,,0.9944976559782885,False,0.06125,,126.0,0.005502344021711511
+in-distribution,0.1,3,"paced + online full, escalated-only",0.56725,,,0.9942106822302439,False,0.05775,,137.0,0.005789317769756125
+in-distribution,0.1,3,"paced + online full, audit + IPW",0.5845,,,0.9916379877521634,False,0.1075,,196.0,0.008362012247836665
+in-distribution,0.1,3,[upper bound] same with human labels,0.577,,,0.9959224554641934,False,0.09825,,201.0,0.004077544535806521
+in-distribution,0.1,3,oracle,0.73925,,,0.9998998109195419,False,0.198,,,
+in-distribution,0.2,3,cheap only,0.54125,,,0.2186171231940874,False,0.0,,0.0,0.7813828768059126
+in-distribution,0.2,3,random (paced),0.58875,,,0.996534178709869,False,0.20025,,19.0,0.003465821290130971
+in-distribution,0.2,3,fixed threshold (offline),0.61775,,,0.9959605297620426,False,0.1625,,120.0,0.004039470237957376
+in-distribution,0.2,3,paced (frozen scorer),0.624,,,0.9965035022955464,False,0.17075,,15.0,0.003496497704453586
+in-distribution,0.2,3,"paced + online small, escalated-only",0.59175,,,0.9962611586224007,False,0.12725,,12.0,0.0037388413775992623
+in-distribution,0.2,3,"paced + online full, escalated-only",0.587,,,0.9965556521998954,False,0.107,,12.0,0.0034443478001045546
+in-distribution,0.2,3,"paced + online full, audit + IPW",0.60825,,,0.9970157984147283,False,0.181,,63.0,0.0029842015852717305
+in-distribution,0.2,3,[upper bound] same with human labels,0.60275,,,0.9963409172996395,False,0.1525,,46.0,0.0036590827003605444
+in-distribution,0.2,3,oracle,0.80325,,,0.9976017179282851,False,0.262,,,
+in-distribution,0.3,3,cheap only,0.54125,,,0.15720030853511488,False,0.0,,0.0,0.8427996914648851
+in-distribution,0.3,3,random (paced),0.61175,,,0.9975455629283534,False,0.2965,,14.0,0.0024544370716465787
+in-distribution,0.3,3,fixed threshold (offline),0.63875,,,0.9970867484132943,False,0.22475,,119.0,0.002913251586705779
+in-distribution,0.3,3,paced (frozen scorer),0.6405,,,0.9975455629283526,False,0.22875,,11.0,0.0024544370716473624
+in-distribution,0.3,3,"paced + online small, escalated-only",0.60325,,,0.9959750055498908,False,0.14575,,14.0,0.004024994450109165
+in-distribution,0.3,3,"paced + online full, escalated-only",0.601,,,0.9970867484132958,False,0.13975,,13.0,0.0029132515867042116
+in-distribution,0.3,3,"paced + online full, audit + IPW",0.628,,,0.9957698625215252,False,0.23,,16.0,0.004230137478474835
+in-distribution,0.3,3,[upper bound] same with human labels,0.6325,,,0.9965154361084901,False,0.25075,,30.0,0.0034845638915098317
+in-distribution,0.3,3,oracle,0.8365,,,0.9987278926402269,False,0.29525,,,
+in-distribution,0.1,4,cheap only,0.53425,,,0.3596453549270919,False,0.0,,0.0,0.6403546450729082
+in-distribution,0.1,4,random (paced),0.56475,,,0.9945841040957942,False,0.10725,,26.0,0.0054158959042058105
+in-distribution,0.1,4,fixed threshold (offline),0.58725,,,0.9784650659831221,False,0.1,,76.0,0.021534934016877907
+in-distribution,0.1,4,paced (frozen scorer),0.5895,,,0.9954014074367175,False,0.102,,46.0,0.004598592563282565
+in-distribution,0.1,4,"paced + online small, escalated-only",0.57225,,,0.9944731122840628,False,0.0885,,89.0,0.005526887715937204
+in-distribution,0.1,4,"paced + online full, escalated-only",0.57775,,,0.9923642678611858,False,0.09925,,62.0,0.0076357321388141825
+in-distribution,0.1,4,"paced + online full, audit + IPW",0.57075,,,0.9928738211786735,False,0.088,,222.0,0.007126178821326465
+in-distribution,0.1,4,[upper bound] same with human labels,0.576,,,0.9922633662141561,False,0.09775,,196.0,0.007736633785843863
+in-distribution,0.1,4,oracle,0.7345,,,0.9991700839531962,False,0.20025,,,
+in-distribution,0.2,4,cheap only,0.53425,,,0.21924853628899685,False,0.0,,0.0,0.7807514637110031
+in-distribution,0.2,4,random (paced),0.593,,,0.9977394305923992,False,0.209,,12.0,0.002260569407600741
+in-distribution,0.2,4,fixed threshold (offline),0.6195,,,0.9928092363605838,False,0.17425,,44.0,0.007190763639416124
+in-distribution,0.2,4,paced (frozen scorer),0.6215,,,0.9952328128139029,False,0.17575,,13.0,0.004767187186097147
+in-distribution,0.2,4,"paced + online small, escalated-only",0.6545,,,0.9972196534088825,False,0.28525,,7.0,0.002780346591117426
+in-distribution,0.2,4,"paced + online full, escalated-only",0.6375,,,0.9964569034591075,False,0.23075,,27.0,0.0035430965408924722
+in-distribution,0.2,4,"paced + online full, audit + IPW",0.62175,,,0.9946023138634847,False,0.23,,34.0,0.005397686136515249
+in-distribution,0.2,4,[upper bound] same with human labels,0.6175,,,0.9973057703386967,False,0.19325,,36.0,0.0026942296613032394
+in-distribution,0.2,4,oracle,0.80775,,,0.9998554465820959,False,0.2735,,,
+in-distribution,0.3,4,cheap only,0.53425,,,0.1576901345914623,False,0.0,,0.0,0.8423098654085377
+in-distribution,0.3,4,random (paced),0.61875,,,0.9968953635999281,False,0.30425,,13.0,0.0031046364000718637
+in-distribution,0.3,4,fixed threshold (offline),0.64625,,,0.993486567951542,False,0.2395,,0.0,0.006513432048457985
+in-distribution,0.3,4,paced (frozen scorer),0.64525,,,0.9966232793268895,False,0.23725,,6.0,0.003376720673110505
+in-distribution,0.3,4,"paced + online small, escalated-only",0.69075,,,0.9965480690400343,False,0.41975,,5.0,0.0034519309599656384
+in-distribution,0.3,4,"paced + online full, escalated-only",0.69225,,,0.996472858753179,False,0.431,,6.0,0.003527141246820968
+in-distribution,0.3,4,"paced + online full, audit + IPW",0.6545,,,0.9964750708204368,False,0.29775,,4.0,0.0035249291795631348
+in-distribution,0.3,4,[upper bound] same with human labels,0.64425,,,0.996300317506861,False,0.2635,,17.0,0.0036996824931390367
+in-distribution,0.3,4,oracle,0.8425,,,0.999560904648795,False,0.30825,,,

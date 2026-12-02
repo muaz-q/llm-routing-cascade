@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget-Paced LLM Cascade</title>
+<style>
+:root{
+  --navy:#14213D; --navy2:#1E2F55; --ink:#1B2333; --muted:#5B667A; --line:#E3E7EE; --bg:#F4F6FA; --card:#FFFFFF;
+  --cheap:#2F6FDE; --strong:#7B3FBF; --paced:#E8833A; --fixed:#8A93A6; --good:#1F9D6B; --bad:#C0392B; --oracle:#1F9D6B;
+  --shadow:0 1px 2px rgba(20,33,61,.06),0 4px 16px rgba(20,33,61,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 28px 0}
+header h1{margin:0;font-size:22px;font-weight:650;letter-spacing:.2px}
+header .sub{color:#AFC0E0;font-size:13.5px;margin-top:2px}
+nav{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#C9D5EC;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;border-radius:8px 8px 0 0}
+nav button.on{background:var(--bg);color:var(--navy)}
+nav button:hover:not(.on){color:#fff;background:rgba(255,255,255,.07)}
+main{max-width:1240px;margin:0 auto;padding:22px 24px 60px}
+section{display:none} section.on{display:block}
+h2{font-size:20px;margin:4px 0 4px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 8px;color:var(--navy)}
+.lead{color:var(--muted);margin:0 0 18px;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:650}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default} .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+input[type=text],select{font:inherit;padding:9px 12px;border:1px solid #CBD2DE;border-radius:8px;background:#fff;color:var(--ink)}
+.err{background:#FDECEA;color:#8E2B20;border:1px solid #F5C6C0;padding:10px 14px;border-radius:8px;margin:10px 0;display:none}
+
+/* idea tab */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:6px 0 4px}
+.node{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.node b{display:block;font-size:15.5px;color:var(--navy)} .node span{font-size:13px;color:var(--muted)}
+.node.cheap{border-top:4px solid var(--cheap)} .node.conf{border-top:4px solid #3A9BD9} .node.pace{border-top:4px solid var(--paced)} .node.strong{border-top:4px solid var(--strong)}
+.arrow{align-self:center;color:#9AA6BA;font-size:22px;padding:0 8px}
+.big{font-size:34px;font-weight:700;line-height:1.1}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.vs{grid-template-columns:1fr}}
+.vs .card{border-left:5px solid var(--fixed)} .vs .card.ours{border-left-color:var(--paced)}
+code{font-family:Consolas,monospace;font-size:13px;background:#EEF1F6;padding:1px 5px;border-radius:4px}
+
+/* live tab */
+.ask{display:flex;gap:8px} .ask input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#EEF2FA;border:1px solid #D9E1F0;color:var(--navy);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:#E1E8F7}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media (max-width:1000px){.stages{grid-template-columns:1fr 1fr}}
+.stage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:190px;position:relative;opacity:.45;transition:opacity .3s,box-shadow .3s}
+.stage.active{opacity:1;box-shadow:0 0 0 2px rgba(232,131,58,.35),var(--shadow)}
+.stage.done{opacity:1}
+.stage .n{position:absolute;top:10px;right:12px;font-weight:700;color:#C3CAD6;font-size:20px}
+.stage h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.answer{font-size:20px;font-weight:650;color:var(--navy);word-break:break-word}
+.tok{display:inline-block;margin:2px;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:13px}
+.gauge{height:14px;border-radius:7px;background:linear-gradient(90deg,#1F9D6B,#E8C547 50%,#C0392B);position:relative;margin:12px 0 34px}
+.gauge .mk{position:absolute;top:-5px;width:3px;height:24px;background:var(--ink);border-radius:2px}
+.gauge .th{position:absolute;top:-7px;height:28px;border-left:2px dashed var(--paced)}
+.gauge .th span{position:absolute;top:30px;left:-50px;width:100px;text-align:center;font-size:11px;color:var(--paced);font-weight:700}
+.decision{font-size:18px;font-weight:700;margin-top:6px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #C9D1DE;border-top-color:var(--navy);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.meter{height:26px;background:#EEF1F6;border-radius:8px;position:relative;overflow:visible;margin:8px 0 22px}
+.meter .fill{height:100%;background:var(--paced);border-radius:8px;transition:width .6s}
+.meter .cheapfill{position:absolute;top:0;left:0;height:100%;background:var(--cheap);opacity:.9;border-radius:8px 0 0 8px;transition:width .6s}
+.meter .fx{position:absolute;top:-6px;height:38px;border-left:3px solid var(--fixed)}
+.meter .fx span{position:absolute;top:38px;left:-60px;width:120px;text-align:center;font-size:11px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid #EEF1F5;padding:7px 8px;vertical-align:top}
+.ok{color:var(--good);font-weight:700} .no{color:var(--bad);font-weight:700}
+
+/* replay */
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+canvas{width:100%;display:block}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:900px){.score{grid-template-columns:1fr 1fr}}
+.score .card{text-align:center} .score .big{font-size:30px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.svgchart text{font-family:"Segoe UI",Arial,sans-serif}
+.callout{border-left:4px solid var(--paced);background:#FFF7F0;padding:10px 14px;border-radius:6px;margin-top:12px}
+.callout.blue{border-left-color:var(--cheap);background:#F1F6FF}
+</style>
+</head>
+<body>
+<header>
+  <h1>Budget-paced LLM cascade under task shift</h1>
+  <div class="sub">Cost-aware LLM routing with confidence-based escalation · Zaid Mallik · Masti Choraria · Muaz Iqubal</div>
+  <nav id="tabs">
+    <button data-t="idea" class="on">1 · The idea</button>
+    <button data-t="live">2 · Live cascade</button>
+    <button data-t="replay">3 · Shift replay</button>
+    <button data-t="findings">4 · Findings</button>
+  </nav>
+</header>
+<main>
+
+<!-- ================= IDEA ================= -->
+<section id="idea" class="on">
+  <h2>Answer cheaply, pay for the expensive model only when it is worth it</h2>
+  <p class="lead">GPT-4 is accurate but costs ~25× more than a small model. A <b>cascade</b> lets the cheap model answer every question and
+  escalates only the ones it is unsure about. We asked: <b>what happens when there is a hard spending limit and the kind of questions changes after deployment?</b></p>
+
+  <div class="flow">
+    <div class="node"><b>Question</b><span>arrives one at a time</span></div><div class="arrow">→</div>
+    <div class="node cheap"><b>Cheap model</b><span>always answers<br>(Mixtral · live: qwen 0.5B)</span></div><div class="arrow">→</div>
+    <div class="node conf"><b>Confidence</b><span>P(cheap answer is wrong)</span></div><div class="arrow">→</div>
+    <div class="node pace"><b>Pacer (ours)</b><span>can the money left<br>afford an escalation?</span></div><div class="arrow">→</div>
+    <div class="node strong"><b>Strong model</b><span>only if escalated<br>(GPT-4 · live: llama 3B)</span></div>
+  </div>
+
+  <div class="vs" style="margin-top:18px">
+    <div class="card">
+      <h3>Published way (FrugalGPT, UCCI)</h3>
+      <div>Pick <b>one confidence threshold in advance</b>, on labelled data:<br><code>escalate if P(wrong) ≥ 0.47</code></div>
+      <div class="small muted" style="margin-top:6px">Never looks at the money. If the questions change, the scores move, and the threshold silently stops (or over-) spending.</div>
+    </div>
+    <div class="card ours">
+      <h3>Our way: paced threshold</h3>
+      <div>After every question: <code>q = money left ÷ (questions left × price of strong)</code><br>
+      escalate if this question is in the <b>top q</b> of the recent P(wrong) scores.</div>
+      <div class="small muted" style="margin-top:6px">Needs no labels while running, re-adjusts itself after a shift, and a safety check makes the budget a <b>hard</b> limit.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">What we found (34,698 real questions from RouterBench, 810 runs)</h3>
+  <div class="grid g4" id="headline">
+    <div class="card"><div class="big" style="color:var(--paced)" id="h1">+13</div><div class="small"><b>points</b> of accuracy after a shift (pacing vs fixed threshold); the fixed threshold left up to <b id="h1b">67%</b> of the budget unspent</div></div>
+    <div class="card"><div class="big" style="color:var(--bad)" id="h2">0.38–0.62</div><div class="small"><b>AUROC</b> of the learned confidence on a new task type (0.5 = coin flip), vs ~0.70 on known types</div></div>
+    <div class="card"><div class="big" style="color:var(--cheap)">0 vs −6</div><div class="small">points lost by <b>paced vs fixed</b> when calibration is broken but ranking kept: under a hard budget only <b>ranking</b> matters</div></div>
+    <div class="card"><div class="big" style="color:var(--good)" id="h4">—</div><div class="small" id="h4t">Next step: a confidence signal that needs no training, so it cannot go stale on a new task type</div></div>
+  </div>
+  <p class="small muted" style="margin-top:14px">Tabs 2 and 3 show it running: tab 2 with real models on this laptop (type any question), tab 3 replaying 1,000 real RouterBench questions where the task type changes halfway.</p>
+</section>
+
+<!-- ================= LIVE ================= -->
+<section id="live">
+  <h2>Live cascade: real models on this laptop</h2>
+  <p class="lead">Cheap = <b>qwen2.5 0.5B</b>, strong = <b>llama3.2 3B</b> (6× bigger, so 6× the price per token). Confidence comes from the cheap model's
+  own token probabilities. Prices are illustrative credits (tokens × model size); the hard budget is planned for a session of <span id="plannedTxt">10</span> questions.</p>
+  <div class="card">
+    <div class="ask">
+      <input type="text" id="q" placeholder="Ask anything with a short answer, e.g. What is 23 * 17?" autocomplete="off">
+      <button class="btn" id="askBtn">Ask</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="controls small muted" style="margin-top:12px">
+      Session: <select id="planned"><option>5</option><option selected>10</option><option>15</option><option>20</option></select> questions,
+      budget = cheap calls + <select id="frac"><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4" selected>40%</option><option value="0.6">60%</option><option value="1">100%</option></select> of escalating everything
+      <button class="btn ghost" id="resetBtn">New session</button>
+      <label><input type="checkbox" id="compare"> also show the strong answer when not escalated (not charged)</label>
+    </div>
+  </div>
+  <div class="err" id="liveErr"></div>
+
+  <div class="stages">
+    <div class="stage" id="s1"><div class="n">1</div><h4>Cheap model answers</h4><div id="s1b" class="muted small">Waiting for a question…</div></div>
+    <div class="stage" id="s2"><div class="n">2</div><h4>How sure is it?</h4><div id="s2b" class="muted small">Each word it wrote comes with a probability. Low probability = unsure.</div></div>
+    <div class="stage" id="s3"><div class="n">3</div><h4>Pacer decides</h4><div id="s3b" class="muted small">How much can the money left afford?</div></div>
+    <div class="stage" id="s4"><div class="n">4</div><h4>Strong model</h4><div id="s4b" class="muted small">Called only if escalated.</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Hard budget</h3>
+      <div class="small muted" id="budgetTxt">—</div>
+      <div class="meter"><div class="fill" id="mPaced" style="width:0"></div><div class="cheapfill" id="mCheap" style="width:0"></div><div class="fx" id="mFixed" style="left:0;display:none"><span>FIXED rule would be here</span></div></div>
+      <div class="legend"><span><i style="background:var(--cheap)"></i>cheap calls</span><span><i style="background:var(--paced)"></i>escalations (paced)</span><span><i style="background:var(--fixed)"></i>what a fixed threshold would have spent</span></div>
+    </div>
+    <div class="card">
+      <h3>Scoreboard</h3>
+      <div id="scoreTxt" class="small muted">Click the suggested questions (their answers are known) to see the cascade scored against the cheap model alone.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>This session</h3>
+    <table><thead><tr><th>#</th><th>Question</th><th>Cheap said</th><th>P(wrong)</th><th>Decision</th><th>Final</th><th>Right?</th></tr></thead><tbody id="hist"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= REPLAY ================= -->
+<section id="replay">
+  <h2>Shift replay: 1,000 real RouterBench questions, the task type changes halfway</h2>
+  <p class="lead">The confidence scorer is trained on five task types. The stream starts with those, then switches to a sixth type it has never seen.
+  Both cascades get the same questions and the same hard budget. Answers and prices are real (Mixtral → GPT-4).</p>
+  <div class="card controls">
+    New task type <select id="unseen"><option value="hellaswag" selected>HellaSwag (common sense)</option><option value="winogrande">Winogrande (pronouns)</option><option value="arc-challenge">ARC (science)</option><option value="mmlu">MMLU (exams)</option><option value="grade-school-math">GSM8K (maths)</option></select>
+    Budget <select id="rbud"><option value="0.1">10%</option><option value="0.2" selected>20%</option><option value="0.3">30%</option></select>
+    <button class="btn" id="runBtn">Run replay</button>
+    <span id="rstatus" class="small muted"></span>
+  </div>
+  <div class="err" id="repErr"></div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Step 1 · train the confidence scorer</h3><div id="r1" class="small muted">Logistic regression on 9,862 labelled questions from the five known types.</div></div>
+    <div class="card" style="grid-column:span 2"><h3>Step 2 · how well it spots wrong answers (AUROC)</h3><div id="r2"><svg id="aurocBars" class="svgchart" width="100%" height="130"></svg></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Step 3 · watch both cascades spend the same budget</h3>
+    <div class="legend" style="margin-bottom:6px"><span><i style="background:var(--fixed)"></i>FIXED threshold (FrugalGPT-style)</span><span><i style="background:var(--paced)"></i>PACED (ours)</span><span><i style="background:#C9D1DE"></i>even spending</span><span><i style="background:#EADCF7;height:10px"></i>new task type</span></div>
+    <canvas id="spend" height="300"></canvas>
+    <div class="small muted" style="margin:10px 0 4px">Each dot is one question's P(wrong). <b>Dark dots</b> = sent to GPT-4. Dashed line = the fixed threshold chosen in advance.</div>
+    <div class="grid g2"><div><div class="small"><b style="color:var(--fixed)">FIXED</b></div><canvas id="dotsF" height="120"></canvas></div>
+    <div><div class="small"><b style="color:var(--paced)">PACED</b></div><canvas id="dotsP" height="120"></canvas></div></div>
+    <div class="callout" id="replayNote" style="display:none"></div>
+  </div>
+  <div class="score" style="margin-top:16px" id="rscore"></div>
+</section>
+
+<!-- ================= FINDINGS ================= -->
+<section id="findings">
+  <h2>Findings</h2>
+  <p class="lead">Averages over 5 seeds, budget = cheap calls + 20% of escalating everything, accuracy measured on the new (held-out) task type.</p>
+  <div class="err" id="finErr"></div>
+  <div class="card"><h3>1 · A fixed threshold stops spending when the task type changes; pacing uses the budget</h3>
+    <div class="legend"><span><i style="background:#B8C4D9"></i>cheap only</span><span><i style="background:var(--fixed)"></i>fixed threshold</span><span><i style="background:var(--paced)"></i>paced (ours)</span><span><i style="background:var(--oracle)"></i>oracle (knows answers)</span></div>
+    <svg id="f1" class="svgchart" width="100%" height="300"></svg>
+    <div class="small muted" id="f1note"></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>2 · The learned confidence does not transfer</h3>
+      <div class="legend"><span><i style="background:var(--cheap)"></i>task types it trained on</span><span><i style="background:var(--bad)"></i>new task type</span></div>
+      <svg id="f2" class="svgchart" width="100%" height="250"></svg>
+      <div class="small muted">So after a shift, paced ≈ random choice at the same rate: the gain comes from <b>spending the money</b>, not from picking smarter.</div>
+    </div>
+    <div class="card"><h3>3 · Under a hard budget, ranking matters, calibration does not</h3>
+      <div class="small muted" style="margin-bottom:6px">We broke the calibration (p → p<sup>k</sup>) but kept the ranking identical.</div>
+      <table id="f3"></table>
+      <div class="small muted" style="margin-top:8px">Paced only asks "is this among the least confident recent questions?", so it does not care.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>4 · Next step, in progress: confidence signals that need no training</h3>
+    <div id="f4" class="small muted">Token probability already drives the live cascade in tab 2 (no training, so it cannot go stale on a new task type). The full comparison against the learned scorer on held-out task types is half collected (283 of 300 cheap-model answers); finish it with <code>python signals_experiment.py collect</code> then <code>analyze</code>.</div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>What is new (as far as our search found)</h3><ul class="small" style="margin:0;padding-left:18px">
+      <li>First measurement of a <b>cascade under a hard total budget when the task type shifts</b>, with no labels at run time.</li>
+      <li>The published offline threshold <b>wastes up to 67% of the budget</b> after a shift; pacing recovers +1 to +13 points.</li>
+      <li>Learned cheap-model confidence <b>does not transfer</b> (AUROC 0.38–0.62); the agreement signal even flips meaning.</li>
+      <li><b>Ranking, not calibration</b>, is what a budgeted cascade needs.</li>
+      <li>Training-free confidence (token probability) running live with a budget-aware answer cap; the full held-out comparison is in progress.</li></ul></div>
+    <div class="card"><h3>What is not new, and limits</h3><ul class="small" style="margin:0;padding-left:18px">
+      <li>Cascades (FrugalGPT), calibrated escalation (UCCI 2026), budgeted routers (WISERouter, ParetoBandit 2026), pacing itself (ad budgets).</li>
+      <li>RouterBench answers are replayed, not called live; prices are 2023–24 API prices.</li>
+      <li>GSM8K labels are LLM-judged (noisy). 1 of 810 runs overspent by 0.04% (exact once answers are length-capped).</li>
+      <li>The live demo uses small local models and illustrative prices; it shows the system, the tables prove the results.</li></ul></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (x, d=2) => (x==null||isNaN(x)) ? "—" : (Math.round(x*1000)/1000).toFixed(d);  // round like the Python tables
+const pct = (x, d=0) => (x==null||isNaN(x)) ? "—" : (100*x).toFixed(d) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES = {"mmlu":"MMLU","hellaswag":"HellaSwag","arc-challenge":"ARC","winogrande":"Winogrande","grade-school-math":"GSM8K","mbpp":"MBPP"};
+async function api(path, body){
+  const r = await fetch(path, body===undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+function showErr(id, e){ const el=$(id); el.textContent = e ? String(e.message||e) : ""; el.style.display = e ? "block" : "none"; }
+
+// tabs
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x===b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id===b.dataset.t));
+  if (b.dataset.t==="live" && !LIVE.session) initLive();
+  if (b.dataset.t==="replay" && !REPLAY.data) runReplay();
+  if (b.dataset.t==="findings" && FIND) renderFindings();
+});
+
+// ---------- SVG grouped bars ----------
+function bars(svg, groups, series, opts={}){
+  const W = svg.clientWidth || 800, H = +svg.getAttribute("height"), L=44, B=34, T=12, R=8;
+  const ymin = opts.ymin ?? 0, ymax = opts.ymax ?? 1;
+  const y = v => T + (H-T-B) * (1 - (v-ymin)/(ymax-ymin));
+  const gw = (W-L-R)/groups.length, bw = Math.min(34, gw*0.8/series.length);
+  let s = "";
+  for (let t=ymin; t<=ymax+1e-9; t+= (opts.step ?? 0.2)) {
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#EEF1F5"/>`;
+    s += `<text x="${L-6}" y="${y(t)+4}" font-size="11" fill="#8A93A6" text-anchor="end">${opts.pct? Math.round(t*100)+"%" : t.toFixed(1)}</text>`;
+  }
+  if (opts.line!=null) s += `<line x1="${L}" x2="${W-R}" y1="${y(opts.line)}" y2="${y(opts.line)}" stroke="#C0392B" stroke-dasharray="5 4"/><text x="${L+4}" y="${y(opts.line)-4}" font-size="11" fill="#C0392B">${opts.lineLabel||""}</text>`;
+  groups.forEach((g, gi) => {
+    const x0 = L + gi*gw + (gw - bw*series.length)/2;
+    series.forEach((se, si) => {
+      const v = se.values[gi]; if (v==null || isNaN(v)) return;
+      const x = x0 + si*bw, top = y(Math.max(v, ymin));
+      s += `<rect x="${x+1}" y="${top}" width="${bw-2}" height="${y(ymin)-top}" rx="3" fill="${se.color}"><title>${se.name}: ${opts.pct? (v*100).toFixed(1)+"%" : v.toFixed(2)}</title></rect>`;
+      if (opts.labels) s += `<text x="${x+bw/2}" y="${top-4}" font-size="10.5" fill="#5B667A" text-anchor="middle">${opts.pct? Math.round(v*100) : fmt(v)}</text>`;
+    });
+    s += `<text x="${L+gi*gw+gw/2}" y="${H-B+18}" font-size="12.5" fill="#1B2333" text-anchor="middle" font-weight="600">${g}</text>`;
+    if (opts.sub) s += `<text x="${L+gi*gw+gw/2}" y="${H-B+31}" font-size="10.5" fill="#8A93A6" text-anchor="middle">${opts.sub[gi]}</text>`;
+  });
+  svg.innerHTML = s;
+}
+
+// ---------- FINDINGS ----------
+let FIND = null;
+async function loadFindings(){
+  try { FIND = await api("/api/findings"); } catch(e){ showErr("#finErr", e); return; }
+  renderFindings();
+}
+function renderFindings(){
+  const doms = ["arc-challenge","grade-school-math","hellaswag","mmlu","winogrande"].filter(d => FIND.shift[d]);
+  const S = FIND.shift;
+  const gains = doms.map(d => S[d].paced.acc - S[d].fixed.acc);
+  const unspent = doms.map(d => 1 - S[d].fixed.used);
+  $("#h1").textContent = "+" + Math.round(100*Math.max(...gains));
+  $("#h1b").textContent = Math.round(100*Math.max(...unspent)) + "%";
+  const au = doms.map(d => FIND.auroc[d].unseen);
+  $("#h2").textContent = fmt(Math.min(...au)) + "–" + fmt(Math.max(...au));
+  bars($("#f1"), doms.map(d => NAMES[d]), [
+    {name:"cheap only", color:"#B8C4D9", values:doms.map(d=>S[d].cheap.acc)},
+    {name:"fixed threshold", color:"#8A93A6", values:doms.map(d=>S[d].fixed.acc)},
+    {name:"paced (ours)", color:"#E8833A", values:doms.map(d=>S[d].paced.acc)},
+    {name:"oracle", color:"#1F9D6B", values:doms.map(d=>S[d].oracle.acc)},
+  ], {ymin:0.3, ymax:1.0, step:0.1, labels:true, pct:true,
+      sub: doms.map(d => `${pct(S[d].fixed.used)} · ${pct(S[d].paced.used)}`)});
+  $("#f1note").innerHTML = "Small numbers under each task type: share of the budget used by fixed · paced. The fixed threshold escalated " + doms.map(d => `${NAMES[d]} ${pct(S[d].fixed.esc,1)}`).join(", ") + " of the new questions.";
+  const ad = Object.keys(FIND.auroc).filter(d => NAMES[d] && d!=="mbpp");
+  bars($("#f2"), ad.map(d=>NAMES[d]), [
+    {name:"known types", color:"#2F6FDE", values:ad.map(d=>FIND.auroc[d].known)},
+    {name:"new type", color:"#C0392B", values:ad.map(d=>FIND.auroc[d].unseen)},
+  ], {ymin:0.3, ymax:0.8, step:0.1, labels:true, line:0.5, lineLabel:"coin flip"});
+  $("#f3").innerHTML = "<tr><th>distortion</th><th>ECE (calibration error)</th><th>AUROC (ranking)</th><th>fixed</th><th>paced</th></tr>" +
+    [...FIND.calib].sort((a,b)=>(a.k!==1)-(b.k!==1) || a.k-b.k).map(c => `<tr><td>${c.k==1?"none":"p<sup>"+c.k+"</sup>"}</td><td>${fmt(c.ece)}</td><td>${fmt(c.auroc)}</td>
+      <td>${fmt(c.fixed,3)} <span class="tiny muted">(spends ${pct(c.fixed_used)})</span></td><td><b>${fmt(c.paced,3)}</b></td></tr>`).join("");
+  renderSignals();
+}
+function renderSignals(){
+  const sig = FIND.signals; if (!sig) return;
+  const order = ["learned (trained on the other 4 types)","token probability (no training)","self-consistency (no training)","both, averaged (no training)"];
+  const colors = ["#8A93A6","#2F6FDE","#E8833A","#1F9D6B"];
+  const doms = ["mmlu","hellaswag","arc-challenge","winogrande","grade-school-math"];
+  const get = (s,d) => (sig.auroc.find(r => r.signal===s && r.held_out===d)||{}).auroc_wrong;
+  const mean = s => { const v = doms.map(d=>get(s,d)).filter(x=>x!=null && !isNaN(x)); return v.reduce((a,b)=>a+b,0)/v.length; };
+  let h = `<div class="legend" style="margin-bottom:4px">${order.map((s,i)=>`<span><i style="background:${colors[i]}"></i>${s}</span>`).join("")}</div>
+    <svg id="f4svg" class="svgchart" width="100%" height="260"></svg>
+    <div class="small" style="margin-top:6px">Average AUROC on the held-out type: ${order.map((s,i)=>`<b style="color:${colors[i]}">${fmt(mean(s))}</b> ${s.split(" (")[0]}`).join(" · ")}</div>`;
+  if (sig.pacing){
+    const pv = (s,p,k) => (sig.pacing.find(r=>r.signal===s && r.policy===p)||{})[k];
+    const ss = [...new Set(sig.pacing.map(r=>r.signal))];
+    h += `<table style="margin-top:12px"><tr><th>signal</th><th>fixed: accuracy on new type</th><th>fixed: budget used</th><th>paced: accuracy on new type</th><th>paced: budget used</th></tr>` +
+      ss.map(s=>`<tr><td>${s}</td><td>${fmt(pv(s,"fixed","acc_shifted"),3)}</td><td>${pct(pv(s,"fixed","spend"))}</td><td><b>${fmt(pv(s,"paced","acc_shifted"),3)}</b></td><td>${pct(pv(s,"paced","spend"))}</td></tr>`).join("") + "</table>";
+  }
+  h += `<div class="small muted" style="margin-top:8px">Real RouterBench questions answered locally by qwen2.5 0.5B (cheap) and llama3.2 3B (strong). The learned scorer is trained on the other four task types, like before; the other signals need no training at all.</div>`;
+  $("#f4").innerHTML = h; $("#f4").classList.remove("muted");
+  bars($("#f4svg"), doms.map(d=>NAMES[d]), order.map((s,i)=>({name:s, color:colors[i], values:doms.map(d=>get(s,d))})),
+    {ymin:0.3, ymax:1.0, step:0.1, labels:true, line:0.5, lineLabel:"coin flip"});
+  const best = Math.max(mean(order[1]), mean(order[2]), mean(order[3]));
+  $("#h4").textContent = fmt(mean(order[0])) + " → " + fmt(best);
+  $("#h4t").innerHTML = "<b>AUROC on a new task type</b>: learned scorer vs training-free confidence (next step, measured on local models)";
+}
+
+// ---------- LIVE ----------
+const SAMPLES = [
+  ["What is 23 * 17?", "391"], ["A farmer has 17 sheep. All but 9 run away. How many sheep are left?", "9"],
+  ["What is the capital of France?", "paris"], ["Which of these is a mammal? A) shark B) dolphin C) trout D) octopus", "b"],
+  ["If 3 pens cost 45 rupees, how much do 7 pens cost?", "105"], ["What is the boiling point of water at sea level in Fahrenheit?", "212"],
+  ["She dropped the glass on the stone floor. What most likely happened next? A) It bounced back up B) It shattered C) It started to float D) It turned into sand", "b"],
+  ["Riya is taller than Sam. Sam is taller than Ana. Who is the shortest? A) Riya B) Sam C) Ana", "c"],
+  ["What is 12.5% of 640?", "80"], ["How many minutes are there in 3.5 hours?", "210"],
+];
+const LIVE = {session:null, busy:false, rows:[]};
+function isRight(ans, truth){
+  if (ans==null) return false;
+  const a = String(ans).toLowerCase().replace(/,/g,"").trim();
+  if (truth.length===1) return a[0]===truth || a.includes(truth+")") || a.startsWith("("+truth);
+  return a.includes(truth);
+}
+async function initLive(){
+  $("#chips").innerHTML = SAMPLES.map((s,i)=>`<span class="chip" data-i="${i}" title="${esc(s[0])}">${esc(s[0])}</span>`).join("");
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#q").value = SAMPLES[c.dataset.i][0]; runLive(SAMPLES[c.dataset.i][1]); });
+  try { setStage(1,"active"); $("#s1b").innerHTML = '<span class="spin"></span> Loading models and warm-up (first time ~1 min)…';
+        LIVE.session = await api("/api/session"); resetStages(); updateBudget(); }
+  catch(e){ showErr("#liveErr", e); }
+}
+function setStage(n, cls){ const el=$("#s"+n); el.classList.remove("active","done"); if (cls) el.classList.add(cls); }
+function resetStages(){ [1,2,3,4].forEach(n=>setStage(n,null));
+  $("#s1b").innerHTML='<span class="muted small">Waiting for a question…</span>'; $("#s2b").innerHTML='<span class="muted small">Each word it wrote comes with a probability. Low probability = unsure.</span>';
+  $("#s3b").innerHTML='<span class="muted small">How much can the money left afford?</span>'; $("#s4b").innerHTML='<span class="muted small">Called only if escalated.</span>'; }
+function tokColor(p){ const h = Math.round(120*p); return `background:hsl(${h},65%,88%);color:hsl(${h},60%,25%)`; }
+function updateBudget(){
+  const s = LIVE.session; if (!s) return;
+  $("#plannedTxt").textContent = s.planned;
+  const cheapSpent = LIVE.rows.reduce((a,r)=>a+r.cheap_cost,0);
+  $("#mCheap").style.width = Math.min(100, 100*cheapSpent/s.budget) + "%";
+  $("#mPaced").style.width = Math.min(100, 100*s.spent/s.budget) + "%";
+  const avgStrong = LIVE.rows.filter(r=>r.strong_cost||r.peek_cost).map(r=>r.strong_cost||r.peek_cost);
+  const per = avgStrong.length ? avgStrong.reduce((a,b)=>a+b,0)/avgStrong.length : 180;
+  const fixedSpend = cheapSpent + LIVE.rows.filter(r=>r.fixed_would).length * per;
+  const fx = $("#mFixed"); fx.style.display = LIVE.rows.length ? "block" : "none"; fx.style.left = Math.min(100, 100*fixedSpend/s.budget) + "%";
+  fx.querySelector("span").textContent = fixedSpend > s.budget ? `FIXED would be OVER budget (${Math.round(100*fixedSpend/s.budget)}%)` : `FIXED rule: ${Math.round(100*fixedSpend/s.budget)}%`;
+  $("#budgetTxt").innerHTML = `<b>${Math.round(s.spent)}</b> of <b>${Math.round(s.budget)}</b> credits used · question ${s.done} of ~${s.planned} · never over budget: <b class="${s.spent<=s.budget?'ok':'no'}">${s.spent<=s.budget?'yes':'NO'}</b>`;
+  const known = LIVE.rows.filter(r=>r.truth);
+  if (known.length){
+    const c = known.filter(r=>isRight(r.cheap_answer,r.truth)).length, f = known.filter(r=>isRight(r.final,r.truth)).length;
+    $("#scoreTxt").innerHTML = `<div class="grid g2"><div><div class="big" style="color:var(--cheap)">${c}/${known.length}</div>right with the cheap model alone</div>
+      <div><div class="big" style="color:var(--paced)">${f}/${known.length}</div>right with the paced cascade</div></div>
+      <div class="small muted" style="margin-top:8px">Escalated ${LIVE.rows.filter(r=>r.escalate).length} of ${LIVE.rows.length} questions · a fixed threshold would have escalated ${LIVE.rows.filter(r=>r.fixed_would).length}.</div>`;
+  }
+  $("#hist").innerHTML = LIVE.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.question).slice(0,70)}</td><td>${esc(r.cheap_answer).slice(0,30)}</td>
+    <td>${fmt(r.p_wrong)}</td><td>${r.escalate?'<span class="pill" style="background:#F3E8FC;color:#7B3FBF">escalated</span>':'<span class="pill" style="background:#EEF2FA;color:#2F6FDE">kept</span>'}</td>
+    <td>${esc(r.final ?? "…").slice(0,30)}</td><td>${r.truth ? (isRight(r.final,r.truth)?'<span class="ok">✓</span>':'<span class="no">✗</span>') : '<span class="muted">?</span>'}</td></tr>`).reverse().join("");
+}
+async function runLive(truth){
+  const q = $("#q").value.trim(); if (!q || LIVE.busy) return;
+  LIVE.busy = true; $("#askBtn").disabled = true; showErr("#liveErr", null); resetStages();
+  try {
+    setStage(1,"active"); $("#s1b").innerHTML = '<span class="spin"></span> qwen2.5 0.5B is answering…';
+    const {item, session} = await api("/api/cheap", {question:q});
+    LIVE.session = session; item.truth = truth || null; item.final = item.cheap_answer; LIVE.rows.push(item);
+    $("#s1b").innerHTML = `${ansHTML(item.cheap_answer)}${item.cheap_cut?'<div class="small" style="color:#B45309;margin-top:4px">… cut off: answers are capped at '+'48 tokens (the cheap model is for short answers)</div>':""}<div class="small muted" style="margin-top:6px">${item.cheap_secs.toFixed(1)} s · ${Math.round(item.cheap_cost)} credits</div>`;
+    setStage(1,"done"); setStage(2,"active"); await sleep(450);
+    const th = item.threshold_kind==="value" ? item.threshold : (item.threshold_kind==="any" ? 0 : null);
+    $("#s2b").innerHTML = `<div>${item.tokens.map(t=>`<span class="tok" style="${tokColor(t.p)}" title="probability ${(t.p*100).toFixed(0)}%">${esc(t.t)} <small>${Math.round(t.p*100)}%</small></span>`).join("")}</div>
+      <div class="gauge"><div class="mk" style="left:calc(${100*item.p_wrong}% - 1px)"></div>${th!=null?`<div class="th" style="left:${100*th}%"><span>escalate ≥ ${th.toFixed(2)}</span></div>`:""}</div>
+      <div><b style="font-size:20px">P(wrong) = ${item.p_wrong.toFixed(2)}</b> <span class="small muted">= 1 − how sure it was of those tokens</span></div>`;
+    setStage(2,"done"); setStage(3,"active"); await sleep(550);
+    const rule = item.threshold_kind==="never" ? "no money to spare → escalate nothing" : item.threshold_kind==="any" ? "money for everything left → escalate anything" : `escalate if P(wrong) ≥ <b>${item.threshold.toFixed(2)}</b> (top ${Math.round(100*item.q)}% of recent scores)`;
+    $("#s3b").innerHTML = `<div class="small">Money left can pay for the strong model on about <b>${Math.round(100*item.q)}%</b> of the ~${item.left} questions left.</div>
+      <div class="small" style="margin-top:6px">${rule}</div>
+      ${item.safe || item.threshold_kind==="never" || (item.threshold_kind==="value" && item.p_wrong < item.threshold)?"":'<div class="small" style="color:var(--bad);margin-top:6px">Safety check: escalating now could leave too little for the cheap calls still to come → blocked.</div>'}
+      <div class="decision" style="color:${item.escalate?'var(--strong)':'var(--cheap)'}">${item.escalate?"→ ESCALATE":"→ KEEP the cheap answer"}</div>
+      <div class="tiny muted" style="margin-top:4px">A fixed threshold (${LIVE.session.fixed_thr.toFixed(2)}, set in advance) would ${item.fixed_would?"<b>escalate</b>":"keep it"}.</div>`;
+    setStage(3,"done");
+    if (item.escalate || $("#compare").checked){
+      setStage(4,"active"); $("#s4b").innerHTML = '<span class="spin"></span> llama3.2 3B is answering…';
+      const r2 = await api("/api/strong", {peek: !item.escalate});
+      Object.assign(item, r2.item, {truth: item.truth}); LIVE.session = r2.session;
+      if (item.escalate){
+        item.final = item.strong_answer;
+        const same = String(item.strong_answer).trim().toLowerCase()===String(item.cheap_answer).trim().toLowerCase();
+        $("#s4b").innerHTML = `${ansHTML(item.strong_answer,"var(--strong)")}${item.strong_cut?'<div class="small" style="color:#B45309;margin-top:4px">… cut off: answers are capped at '+(item.escalate?item.strong_tokens+' tokens: all the budget could pay for':item.strong_tokens+' tokens')+'</div>':""}<div class="small muted" style="margin-top:6px">${item.strong_secs.toFixed(1)} s · ${Math.round(item.strong_cost)} credits · the budget allowed up to <b>${item.strong_tokens}</b> tokens</div>
+          ${same?'<div class="small" style="margin-top:6px">Same answer as the cheap model: this escalation bought nothing.</div>':''}`;
+      } else {
+        $("#s4b").innerHTML = `<div class="small muted">Not escalated (compare mode, not charged). It would have said:</div>${ansHTML(item.strong_answer,"#9A86B8")}${item.strong_cut?'<div class="small" style="color:#B45309;margin-top:4px">… cut off: answers are capped at '+(item.escalate?item.strong_tokens+' tokens: all the budget could pay for':item.strong_tokens+' tokens')+'</div>':""}`;
+      }
+      setStage(4,"done");
+    } else {
+      $("#s4b").innerHTML = `<div class="answer" style="color:var(--good)">Not needed</div><div class="small muted" style="margin-top:6px">Saved the strong call: the money stays for harder questions.</div>`;
+      setStage(4,"done");
+    }
+    if (truth){
+      const ok = isRight(item.final, truth);
+      $("#s4b").innerHTML += `<div style="margin-top:8px" class="${ok?'ok':'no'}">${ok?'✓ final answer is right':'✗ final answer is wrong'} <span class="muted">(answer: ${esc(truth.toUpperCase())})</span></div>`;
+    }
+    updateBudget();
+  } catch(e){ showErr("#liveErr", e); }
+  LIVE.busy = false; $("#askBtn").disabled = false;
+}
+const ansHTML = (a, color) => { a = String(a); return a.length <= 90
+  ? `<div class="answer"${color?` style="color:${color}"`:""}>${esc(a)}</div>`
+  : `<div style="white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;max-height:230px;overflow:auto;background:#F6F7FB;border-radius:8px;padding:8px;${color?`color:${color}`:""}">${esc(a)}</div>`; };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+$("#askBtn").onclick = () => runLive(null);
+$("#q").addEventListener("keydown", e => { if (e.key==="Enter") runLive(null); });
+$("#resetBtn").onclick = async () => {
+  try { LIVE.session = await api("/api/reset", {planned:+$("#planned").value, frac:+$("#frac").value}); LIVE.rows=[]; resetStages(); updateBudget();
+        $("#scoreTxt").innerHTML='<span class="small muted">New session started.</span>'; } catch(e){ showErr("#liveErr", e); }
+};
+// changing the session size or budget starts a new session, so the settings shown are always the ones in use
+$("#planned").onchange = $("#frac").onchange = () => $("#resetBtn").onclick();
+
+// ---------- REPLAY ----------
+const REPLAY = {data:null, anim:null};
+function sizeCanvas(c){
+  // Remember the CSS height once: setting c.height also rewrites the attribute, which would compound on scaled screens.
+  if (!c.dataset.h) c.dataset.h = c.getAttribute("height");
+  const h = +c.dataset.h, w = c.getBoundingClientRect().width, dpr = window.devicePixelRatio||1;
+  c.style.height = h + "px"; c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
+  const x = c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); return [x, w, h];
+}
+async function runReplay(){
+  showErr("#repErr", null); $("#runBtn").disabled = true;
+  $("#rstatus").innerHTML = '<span class="spin"></span> training the scorer and replaying (~10 s)…';
+  try { REPLAY.data = await api(`/api/replay?unseen=${$("#unseen").value}&budget=${$("#rbud").value}`); }
+  catch(e){ showErr("#repErr", e); $("#runBtn").disabled=false; $("#rstatus").textContent=""; return; }
+  $("#rstatus").textContent = ""; $("#runBtn").disabled = false;
+  const d = REPLAY.data;
+  $("#r1").innerHTML = `Trained on <b>${d.n_train.toLocaleString()}</b> labelled questions from ${d.trained_on.map(x=>NAMES[x]).join(", ")}.<br>
+    Never sees <b>${NAMES[d.unseen]}</b>. Budget = all cheap calls + ${Math.round(d.frac*100)}% of escalating everything.`;
+  bars($("#aurocBars"), ["types it trained on", `new type: ${NAMES[d.unseen]}`], [{name:"AUROC", color:"#2F6FDE", values:[d.auroc_known, null]}, {name:"AUROC", color:"#C0392B", values:[null, d.auroc_unseen]}],
+    {ymin:0.3, ymax:0.8, step:0.25, labels:true, line:0.5, lineLabel:"coin flip"});
+  animate();
+}
+$("#runBtn").onclick = runReplay;
+function animate(){
+  const d = REPLAY.data, n = d.p.length; cancelAnimationFrame(REPLAY.anim);
+  $("#rscore").innerHTML = ""; $("#replayNote").style.display="none";
+  const t0 = performance.now(), dur = 7000;
+  const step = now => {
+    const k = Math.min(n, Math.floor(n * (now - t0) / dur) + 1);
+    drawSpend(d, k); drawDots($("#dotsF"), d, d.fixed, k); drawDots($("#dotsP"), d, d.paced, k);
+    if (k < n) REPLAY.anim = requestAnimationFrame(step); else finishReplay(d);
+  };
+  REPLAY.anim = requestAnimationFrame(step);
+}
+function drawSpend(d, k){
+  const [x, W, H] = sizeCanvas($("#spend")); const n = d.p.length, L=46, R=12, T=14, B=28;
+  const X = i => L + (W-L-R)*i/(n-1), Y = v => T + (H-T-B)*(1-Math.min(v,1.08)/1.08);
+  x.fillStyle = "#F6EEFC"; x.fillRect(X(d.n_before), T, X(n-1)-X(d.n_before), H-T-B);
+  x.fillStyle = "#7B3FBF"; x.font = "600 12px Segoe UI"; x.fillText(`new task type: ${NAMES[d.unseen]} →`, X(d.n_before)+8, Y(1)+20);
+  x.fillStyle = "#5B667A"; x.fillText("known task types", L+8, Y(1)+20);
+  x.strokeStyle="#EEF1F5"; x.fillStyle="#8A93A6"; x.font="11px Segoe UI";
+  for (let v=0; v<=1.0001; v+=0.25){ x.beginPath(); x.moveTo(L,Y(v)); x.lineTo(W-R,Y(v)); x.stroke(); x.fillText(Math.round(v*100)+"%", 8, Y(v)+4); }
+  x.strokeStyle="#C0392B"; x.setLineDash([2,3]); x.beginPath(); x.moveTo(L,Y(1)); x.lineTo(W-R,Y(1)); x.stroke(); x.setLineDash([]);
+  x.fillStyle="#C0392B"; x.fillText("hard budget (never crossed)", L+8, Y(1)-5);
+  x.strokeStyle="#C9D1DE"; x.setLineDash([6,5]); x.beginPath(); x.moveTo(X(0),Y(0)); x.lineTo(X(n-1),Y(1)); x.stroke(); x.setLineDash([]);
+  x.fillStyle="#8A93A6"; x.fillText("question →", W-R-60, H-8); x.fillText("budget used", 4, T-2);
+  for (const [arr,col] of [[d.spent_fixed,"#8A93A6"],[d.spent_paced,"#E8833A"]]){
+    x.strokeStyle=col; x.lineWidth=3; x.beginPath(); for (let i=0;i<k;i++){ i?x.lineTo(X(i),Y(arr[i])):x.moveTo(X(i),Y(arr[i])); } x.stroke(); x.lineWidth=1;
+    x.fillStyle=col; x.beginPath(); x.arc(X(k-1),Y(arr[k-1]),4.5,0,7); x.fill();
+    x.font="700 12px Segoe UI"; x.fillText(Math.round(arr[k-1]*100)+"%", Math.min(X(k-1)+8, W-R-34), Y(arr[k-1])-7);
+  }
+}
+function drawDots(c, d, mask, k){
+  const [x, W, H] = sizeCanvas(c); const n=d.p.length, L=8, R=8, T=8, B=8;
+  const X = i => L + (W-L-R)*i/(n-1), Y = v => T + (H-T-B)*(1-v);
+  x.fillStyle="#F6EEFC"; x.fillRect(X(d.n_before), 0, W, H);
+  for (let i=0;i<k;i++){ x.fillStyle = mask[i] ? (c.id==="dotsF"?"#3B4252":"#B35A12") : "rgba(138,147,166,.35)"; x.beginPath(); x.arc(X(i),Y(d.p[i]), mask[i]?2.6:1.8, 0, 7); x.fill(); }
+  x.strokeStyle="#5B667A"; x.setLineDash([5,4]); x.beginPath(); x.moveTo(L,Y(d.threshold)); x.lineTo(W-R,Y(d.threshold)); x.stroke(); x.setLineDash([]);
+  const after = mask.slice(d.n_before, Math.max(d.n_before,k)).reduce((a,b)=>a+b,0);
+  x.fillStyle="#1B2333"; x.font="600 12px Segoe UI"; x.fillText(`sent to GPT-4 after the shift: ${after}`, X(d.n_before)+6, H-10);
+}
+function finishReplay(d){
+  const s = d.summary, gain = 100*(s.paced.acc_after - s.fixed.acc_after);
+  const card = (title, v, sub, col) => `<div class="card"><div class="small muted">${title}</div><div class="big" style="color:${col}">${v}</div><div class="small">${sub}</div></div>`;
+  $("#rscore").innerHTML =
+    card("cheap model only", pct(s.cheap.acc_after,1), `accuracy on ${NAMES[d.unseen]}`, "#5B8BD9") +
+    card("FIXED threshold", pct(s.fixed.acc_after,1), `budget used ${pct(s.fixed.used)} · escalated ${pct(s.fixed.esc_after)} after shift`, "#8A93A6") +
+    card("PACED (ours)", pct(s.paced.acc_after,1), `budget used ${pct(s.paced.used)} · escalated ${pct(s.paced.esc_after)} after shift`, "#E8833A") +
+    card("oracle (knows answers)", pct(s.oracle.acc_after,1), "the ceiling with the same money", "#1F9D6B");
+  const n = $("#replayNote"); n.style.display="block";
+  n.innerHTML = `<b>What happened:</b> on the new task type the scorer's P(wrong) values moved (AUROC ${fmt(d.auroc_unseen)}), so few of them cross the fixed line and FIXED
+    nearly stops escalating, finishing at ${pct(s.fixed.used)} of the budget. PACED compares each question only with recent ones and watches the money, so it keeps
+    spending: <b>${gain>=0?"+":""}${gain.toFixed(1)} points</b> on the new questions, and neither ever goes over the hard budget.`;
+}
+window.addEventListener("resize", () => { if (REPLAY.data){ const n=REPLAY.data.p.length; drawSpend(REPLAY.data,n); drawDots($("#dotsF"),REPLAY.data,REPLAY.data.fixed,n); drawDots($("#dotsP"),REPLAY.data,REPLAY.data.paced,n);} if (FIND) renderFindings(); });
+
+loadFindings();
+</script>
+</body>
+</html>

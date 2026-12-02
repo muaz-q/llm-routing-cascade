@@ -1,0 +1,7 @@
+data/*
+!data/live_seed.json
+data_raw/
+scripts_tmp/
+__pycache__/
+.pytest_cache/
+results/run_log.txt
